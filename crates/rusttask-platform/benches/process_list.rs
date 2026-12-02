@@ -10,7 +10,14 @@
 //! short sleep so that counters move and no variant runs straight after another. The first rounds
 //! of each run are discarded.
 //!
-//! Without `--bench` (as under `cargo test`) it only does a short smoke run.
+//! `-- --1hz` selects the second mode, which measures at the real tick rate:
+//! `cargo bench -p rusttask-platform --bench process_list -- --1hz`. Each round lasts one second
+//! and holds four slots 250 ms apart: the three variants above and `full-tick`, a second
+//! `WindowsCollector` doing everything a tick does (processes, cores, memory, network, disks), with
+//! the cost of each also reported. The order rotates each round, so the gap between one variant's
+//! ticks is 0.75 s three times, then 1.75 s. No timer resolution is changed.
+//!
+//! Without `--bench` (as under `cargo test`) either mode only does a short smoke run.
 
 #![deny(unsafe_op_in_unsafe_fn)]
 #![deny(clippy::undocumented_unsafe_blocks)]
@@ -61,6 +68,77 @@ mod harness {
         fn listed(&self) -> usize;
         /// Of those, how many have memory figures.
         fn with_data(&self) -> usize;
+        /// For `full-tick`: what each collector cost in the last tick.
+        fn parts(&self) -> Option<&[Cost; PARTS.len()]> {
+            None
+        }
+    }
+
+    #[derive(Clone, Copy, Default)]
+    struct Cost {
+        wall: Duration,
+        cycles: u64,
+    }
+
+    fn cost_of(work: impl FnOnce()) -> Cost {
+        let cycles = thread_cycles();
+        let start = Instant::now();
+        work();
+        let wall = start.elapsed();
+        Cost {
+            wall,
+            cycles: thread_cycles() - cycles,
+        }
+    }
+
+    // --- full-tick --------------------------------------------------------------------------
+
+    const PARTS: [&str; 5] = ["processes", "cores", "memory", "network", "disks"];
+
+    struct FullTick {
+        collector: WindowsCollector,
+        parts: [Cost; PARTS.len()],
+    }
+
+    impl Variant for FullTick {
+        fn name(&self) -> &'static str {
+            "full-tick"
+        }
+
+        fn tick(&mut self) {
+            let collector = &mut self.collector;
+            self.parts = [
+                cost_of(|| collector.refresh_processes().expect("process refresh")),
+                cost_of(|| collector.refresh_cores().expect("core refresh")),
+                cost_of(|| {
+                    black_box(collector.memory().expect("memory"));
+                }),
+                cost_of(|| collector.refresh_network().expect("network refresh")),
+                cost_of(|| collector.refresh_disks().expect("disk refresh")),
+            ];
+            black_box((
+                collector.processes(),
+                collector.cores(),
+                collector.interfaces(),
+                collector.disks(),
+            ));
+        }
+
+        fn listed(&self) -> usize {
+            self.collector.processes().len()
+        }
+
+        fn with_data(&self) -> usize {
+            self.collector
+                .processes()
+                .iter()
+                .filter(|row| row.working_set > 0)
+                .count()
+        }
+
+        fn parts(&self) -> Option<&[Cost; PARTS.len()]> {
+            Some(&self.parts)
+        }
     }
 
     // --- nt ---------------------------------------------------------------------------------
@@ -268,8 +346,8 @@ mod harness {
         cycles
     }
 
+    /// Times one tick. The caller decides how long to wait first.
     fn measure(variant: &mut dyn Variant) -> Sample {
-        std::thread::sleep(PAUSE);
         let cycles = thread_cycles();
         let start = Instant::now();
         variant.tick();
@@ -311,8 +389,24 @@ mod harness {
         );
     }
 
+    fn table_header() {
+        println!(
+            "| run | variant | samples | processes: median (min-max) | with memory data | min us | p50 us | p99 us | max us | p50 Mcycles |"
+        );
+        println!("|---|---|---|---|---|---|---|---|---|---|");
+    }
+
     pub(super) fn run() {
-        let plan = if std::env::args().any(|arg| arg == "--bench") {
+        let full = std::env::args().any(|arg| arg == "--bench");
+        if std::env::args().any(|arg| arg == "--1hz") {
+            one_hertz(full);
+        } else {
+            back_to_back(full);
+        }
+    }
+
+    fn back_to_back(full: bool) {
+        let plan = if full {
             Plan {
                 runs: 3,
                 samples: 2000,
@@ -332,10 +426,7 @@ mod harness {
             plan.warmup,
             PAUSE.as_millis()
         );
-        println!(
-            "| run | variant | samples | processes: median (min-max) | with memory data | min us | p50 us | p99 us | max us | p50 Mcycles |"
-        );
-        println!("|---|---|---|---|---|---|---|---|---|---|");
+        table_header();
 
         for run in 1..=plan.runs {
             // Fresh state for each run, so a run never depends on the one before it.
@@ -350,6 +441,7 @@ mod harness {
             for round in 0..plan.warmup + plan.samples {
                 for step in 0..variants.len() {
                     let index = (round + step) % variants.len();
+                    std::thread::sleep(PAUSE);
                     let sample = measure(variants[index].as_mut());
                     if round >= plan.warmup {
                         samples[index].push(sample);
@@ -360,5 +452,113 @@ mod harness {
                 report(run, variant.as_ref(), samples);
             }
         }
+    }
+
+    // --- 1 Hz mode --------------------------------------------------------------------------
+
+    const SLOT: Duration = Duration::from_millis(250);
+
+    /// Rate of `QueryThreadCycleTime`, from the least disturbed of many short busy spins.
+    fn cycles_per_second() -> f64 {
+        (0..50)
+            .map(|_| {
+                let start = Instant::now();
+                let cycles = thread_cycles();
+                while start.elapsed() < Duration::from_millis(10) {
+                    std::hint::spin_loop();
+                }
+                let cycles = thread_cycles() - cycles;
+                cycles as f64 / start.elapsed().as_secs_f64()
+            })
+            .fold(0.0, f64::max)
+    }
+
+    fn report_part(name: &str, costs: &[Cost]) {
+        let mut wall: Vec<Duration> = costs.iter().map(|c| c.wall).collect();
+        let mut cycles: Vec<u64> = costs.iter().map(|c| c.cycles).collect();
+        wall.sort_unstable();
+        cycles.sort_unstable();
+        let micros = |d: Duration| d.as_secs_f64() * 1e6;
+        println!(
+            "| {name} | {} | {:.0} | {:.0} | {:.0} | {:.0} | {:.3} |",
+            costs.len(),
+            micros(wall[0]),
+            micros(percentile(&wall, 50)),
+            micros(percentile(&wall, 99)),
+            micros(wall[wall.len() - 1]),
+            percentile(&cycles, 50) as f64 / 1e6,
+        );
+    }
+
+    fn one_hertz(full: bool) {
+        let (warmup, rounds) = if full { (30, 600) } else { (1, 3) };
+        let rate = cycles_per_second();
+
+        let mut variants: [Box<dyn Variant>; 4] = [
+            Box::new(Nt(WindowsCollector::new())),
+            Box::new(Sysinfo::new()),
+            Box::new(ToolHelp::default()),
+            Box::new(FullTick {
+                collector: WindowsCollector::new(),
+                parts: Default::default(),
+            }),
+        ];
+        let mut samples: [Vec<Sample>; 4] = std::array::from_fn(|_| Vec::with_capacity(rounds));
+        let mut split: [Vec<Cost>; PARTS.len()] =
+            std::array::from_fn(|_| Vec::with_capacity(rounds));
+        let mut late_slots = 0;
+
+        // Absolute deadlines, so a slow tick does not shift the schedule.
+        let origin = Instant::now() + SLOT;
+        for round in 0..warmup + rounds {
+            for slot in 0..variants.len() {
+                let due = origin + SLOT * (round * variants.len() + slot) as u32;
+                match due.checked_duration_since(Instant::now()) {
+                    Some(wait) => std::thread::sleep(wait),
+                    None => late_slots += usize::from(round >= warmup),
+                }
+                let index = (round + slot) % variants.len();
+                let sample = measure(variants[index].as_mut());
+                if round >= warmup {
+                    samples[index].push(sample);
+                    if let Some(parts) = variants[index].parts() {
+                        for (all, part) in split.iter_mut().zip(parts) {
+                            all.push(*part);
+                        }
+                    }
+                }
+            }
+        }
+
+        println!(
+            "mode: 1 Hz, measured rounds: {rounds}, warm-up rounds discarded: {warmup}, slot: {} ms, late slots: {late_slots}\n",
+            SLOT.as_millis()
+        );
+        table_header();
+        for (variant, samples) in variants.iter().zip(&samples) {
+            report(1, variant.as_ref(), samples);
+        }
+
+        println!(
+            "\n| full-tick collector | samples | min us | p50 us | p99 us | max us | p50 Mcycles |"
+        );
+        println!("|---|---|---|---|---|---|---|");
+        for (name, costs) in PARTS.iter().zip(&split) {
+            report_part(name, costs);
+        }
+
+        let mut cycles: Vec<u64> = samples[3].iter().map(|s| s.cycles).collect();
+        cycles.sort_unstable();
+        let median = percentile(&cycles, 50) as f64;
+        let mean = cycles.iter().sum::<u64>() as f64 / cycles.len() as f64;
+        // One tick per second, so cycles per tick over cycles per second is the share of one core.
+        println!("\ncycle rate: {:.3} GHz", rate / 1e9);
+        println!(
+            "full-tick CPU time per tick: p50 {:.0} us = {:.3} % of one core at 1 Hz; mean {:.0} us = {:.3} %",
+            median / rate * 1e6,
+            median / rate * 100.0,
+            mean / rate * 1e6,
+            mean / rate * 100.0,
+        );
     }
 }
