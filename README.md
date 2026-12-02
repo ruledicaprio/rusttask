@@ -9,6 +9,7 @@ footprint figure has been measured, and the UI stack is not chosen.
 
 - Windows 11 x86_64 only. The platform layer stays swappable for a later Linux port.
 - Resident from logon. Working set and private bytes matter as much as CPU.
+- Autostart at user logon via the HKCU Run key, built after the UI stack is chosen.
 - A basic window with always-on-top and latch-to-screen-edge.
 - **Processes tab:** sortable table, search, end task.
 - **Performance tab:** CPU (including per-core), RAM, disk and network graphs.
