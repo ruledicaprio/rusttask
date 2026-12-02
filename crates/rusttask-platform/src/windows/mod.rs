@@ -6,6 +6,7 @@ mod layout;
 mod memory;
 mod network;
 mod processes;
+pub mod window;
 
 use std::{fmt, io};
 

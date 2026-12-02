@@ -12,7 +12,7 @@
 mod windows;
 
 #[cfg(windows)]
-pub use crate::windows::{CollectError, WindowsCollector};
+pub use crate::windows::{CollectError, WindowsCollector, window};
 
 /// One process as of the latest refresh. CPU times are in 100 ns units.
 ///
