@@ -21,6 +21,8 @@ Not in scope: Services, Startup, Users, GPU, cloud features, telemetry.
 |---|---|
 | `crates/rusttask-platform` | Library: platform trait and Windows collector |
 | `crates/rusttask` | Binary |
+| `CLAUDE.md` | Fixed scope, working loop and rules |
+| `docs/` | [Plan](docs/plan.md), [stages](docs/stages.md), [decisions](docs/decisions.md), [unverified claims](docs/unverified.md), [measurements](docs/measurements/README.md) |
 
 ## Build
 
