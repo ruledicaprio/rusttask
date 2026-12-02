@@ -1,0 +1,11 @@
+[package]
+name = "rusttask"
+description = "Lean task manager for Windows 11"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+rusttask-platform = { path = "../rusttask-platform" }
