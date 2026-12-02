@@ -24,8 +24,14 @@ features = [
     "Win32_System_WindowsProgramming",
 ]
 
-# Tests only. Does not reach the application binary.
+# Tests and benchmarks only. Neither entry reaches the application binary.
 [target.'cfg(windows)'.dev-dependencies]
+sysinfo = { version = "=0.40.5", default-features = false, features = ["system"] }
 windows-sys = { version = "=0.101.0", default-features = false, features = [
+    "Win32_System_Diagnostics_ToolHelp",
     "Win32_System_Threading",
 ] }
+
+[[bench]]
+name = "process_list"
+harness = false
