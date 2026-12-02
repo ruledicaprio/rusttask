@@ -18,6 +18,19 @@ Where these differ from [plan.md](plan.md), these win. The fixed v1 scope and th
 | crates.io | Nothing is published before the measurements |
 | GPUI, htmx | Declined |
 
+## Dependencies
+
+Approved 2026-12-02.
+
+| Crate | Where | Licence | Notes |
+|---|---|---|---|
+| `windows-sys` `=0.101.0` | `rusttask-platform` | MIT OR Apache-2.0 | Only the features the collector uses. One transitive crate, `windows-link` |
+| `windows-sys` ToolHelp and Threading features | dev-dependency | MIT OR Apache-2.0 | Tests and benchmark only |
+| `sysinfo` `=0.40.5`, `system` feature only | dev-dependency of `rusttask-platform` | MIT | Benchmark comparator; 19 transitive crates, including `windows` 0.62 |
+
+Benchmarks use a hand-written harness (`[[bench]]`, `harness = false`) instead of criterion or divan,
+neither of which reports p99.
+
 ## Review corrections
 
 Applied to [plan.md](plan.md).

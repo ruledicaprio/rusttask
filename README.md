@@ -2,8 +2,9 @@
 
 A lean task manager for Windows 11, written in Rust.
 
-**Status: pre-measurement.** There is no UI and no data collection yet. No
-footprint figure has been measured, and the UI stack is not chosen.
+**Status: pre-measurement.** The data layer exists and its process-list refresh
+has been [benchmarked](docs/measurements/2026-12-02-process-list.md). There is no
+UI yet, no footprint figure has been measured, and the UI stack is not chosen.
 
 ## Scope (v1)
 

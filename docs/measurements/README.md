@@ -1,6 +1,7 @@
 # Measurement protocol
 
-No results yet. Result files go in this folder, each stating the machine, Windows build and process count, plus display scale and refresh rate for UI runs. Nothing is reported that was not measured.
+Results so far: [process-list refresh, 2026-12-02](2026-12-02-process-list.md) (stage 1). No UI
+footprint has been measured. Result files go in this folder, each stating the machine, Windows build and process count, plus display scale and refresh rate for UI runs. Nothing is reported that was not measured.
 
 Principle: report Private Bytes (commit) and Private Working Set as headline, Working Set as context; measure CPU as a CPU-time delta, not a percentage readout.
 
@@ -41,4 +42,4 @@ Measure with and without one debounced `EmptyWorkingSet` call after minimize. It
 
 ## Data-layer micro-benchmark (stage 1)
 
-- **Data-layer micro-bench:** criterion 0.8.2 or divan 0.1.21 on the refresh function alone, 300 processes, same elevation as the app, release build; compare (a) one NtQSI call into a reused buffer, (b) sysinfo trimmed to cpu+memory, (c) ToolHelp32 plus per-PID calls; report p50/p99 and refresh-CPU-time per call. Cross-check: idle CPU% should roughly equal per-refresh CPU time over one second plus render cost.
+- **Data-layer micro-bench:** a hand-written harness (`cargo bench -p rusttask-platform`) on the refresh function alone, about 300 processes, same elevation as the app, release build; compare (a) one NtQSI call into a reused buffer, (b) sysinfo trimmed to CPU and memory, (c) ToolHelp32 plus per-PID calls. Report min, p50, p99, max, sample count and process count per run, with at least 1,000 samples per variant, warm-up discarded and variants interleaved; also CPU cycles per call. Cross-check: idle CPU% should roughly equal per-refresh CPU time over one second plus render cost.

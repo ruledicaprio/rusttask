@@ -31,9 +31,10 @@ Versions quoted below are as found on 2026-12-02.
   - `GetIfTable2` for network;
   - `IOCTL_DISK_PERFORMANCE` for disk. Required handle access rights are unverified; test non-elevated.
 - Every `unsafe` block has a safety comment; `unsafe_op_in_unsafe_fn` is denied.
-- Benchmark with criterion 0.8.2 or divan 0.1.21: about 300 processes, release build, non-elevated.
-  Compare (a) the NT call, (b) sysinfo trimmed to CPU and memory, (c) ToolHelp32 plus per-PID calls.
-  Report p50 and p99.
+- Benchmark with a hand-written harness (not criterion or divan, which do not report p99): about 300
+  processes, release build, non-elevated. Compare (a) the NT call, (b) sysinfo trimmed to CPU and
+  memory, (c) ToolHelp32 plus per-PID calls. Report min, p50, p99, max, sample count and process count
+  per run, with at least 1,000 samples per variant, warm-up discarded and variants interleaved.
 - Decision rule: if (b) is within noise of (a), report it. The owner then decides whether the hand-written
   layer stays.
 
