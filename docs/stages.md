@@ -47,6 +47,10 @@ Versions quoted below are as found on 2026-12-02.
 - Not in the skeletons: search, end task, tabs, per-core, disk or network graphs. Those are v1 work after
   the stack decision.
 - Check idle repaint with `repaint_causes` in egui and an equivalent check in Slint.
+- Slint is used under its royalty-free licence. Add the Slint attribution badge to the README in the same
+  change that adds Slint, and keep it while Slint is in the tree.
+- Before relying on that licence, read `LICENSES/LicenseRef-Slint-Royalty-free-2.0.md` in the Slint 1.19.1
+  crate source and report anything that differs from [decisions.md](decisions.md).
 
 ## Stage 3: measurement run
 
@@ -59,7 +63,7 @@ Versions quoted below are as found on 2026-12-02.
 ## Stage 4: decision gate
 
 - Present the results table and the trade-offs: footprint, CPU per tick at the test display scale, Slint
-  attribution, renderer fallback option.
+  attribution and keep-or-drop, renderer fallback option.
 - The owner picks the stack. Work stops there.
 
 ## Not part of stages 0-4

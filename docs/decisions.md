@@ -12,7 +12,9 @@ Where these differ from [plan.md](plan.md), these win. The fixed v1 scope and th
 | Window | Always-on-top and manual snap to the screen edge; not an AppBar |
 | Hide and restore | Minimize and the taskbar button only. No tray icon, global hotkey or single-instance logic |
 | UI stack | Undecided. Slint-software and egui-glow are both measured, then the owner picks |
-| Slint attribution | Deferred until after measurement |
+| Autostart | At user logon via the HKCU Run key. Built after the stack decision; not part of stages 0-4 |
+| Dependency licences | Compatible with `MIT OR Apache-2.0`. No code under GPL/AGPL-only licences, read or copied. A multi-licensed dependency is used under its non-copyleft option |
+| Slint | Allowed for the Stage 2 skeleton only, under its royalty-free licence, with the Slint attribution badge in the README while it is in the tree. Keep-or-drop is decided at Stage 4 |
 | crates.io | Nothing is published before the measurements |
 | GPUI, htmx | Declined |
 
@@ -35,7 +37,7 @@ Applied to [plan.md](plan.md).
 
 ## Borrowed code and tooling
 
-- Do not copy or read code from AGPL or GPL projects (Argus, tmop).
+- Do not copy or read code from projects under GPL/AGPL-only licences (Argus, tmop).
 - rtm, taskman and RustWTM are young and of unclear provenance: reference only, no copying.
 - No git dependencies and no vendored forks, which keeps the crates.io path open.
 - No `timeBeginPeriod`, no UPX, no nightly-only flags.

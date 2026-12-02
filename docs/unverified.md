@@ -13,6 +13,7 @@ Do not assume any of these. Update a row when it is confirmed or refuted, with t
 | Always-on-top behaviour on Show desktop / Win+D, over fullscreen apps and across virtual desktops | unverified |
 | Slint 1.19.1 runtime renderer selection (software default with a GPU option) | unverified |
 | Whether the egui-glow per-frame cost fix (#8461) is in 0.38.0 | unverified |
+| Slint royalty-free licence 2.0, full text as shipped with 1.19.1 (so far known from search excerpts only) | unverified; read at stage 2 |
 | Rust trademark guidance on "rust" in a project name | not checked |
 | `cargo-bloat` 0.12.1 works on Rust 1.100.1 | unverified |
 
