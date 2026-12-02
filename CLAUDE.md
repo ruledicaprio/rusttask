@@ -6,9 +6,10 @@ Lean task manager for Windows 11 in Rust. Resident from logon; memory (private b
 - Windows 11 x86_64 only. Platform layer swappable for a later Linux port.
 - Rust stable. Release profile in the workspace `Cargo.toml` is fixed.
 - Window: always-on-top, manual snap to screen edge (no AppBar). Hide = minimize; restore = taskbar button. No tray, no global hotkey, no single-instance logic.
+- Autostart at user logon via the HKCU Run key. Built after the stack decision; not part of stages 0-4.
 - Processes tab: sortable table, search, end task.
 - Performance tab: CPU (incl. per-core), RAM, disk, network graphs.
-- Not in scope: Services, Startup, Users, GPU, cloud, telemetry, installer, autostart, i18n.
+- Not in scope: Services, Startup, Users, GPU, cloud, telemetry, installer, i18n.
 
 ## Loop 1: build (one prompt = one stage)
 1. Read the stage in `docs/stages.md`. Do that stage only.
@@ -41,7 +42,10 @@ Lean task manager for Windows 11 in Rust. Resident from logon; memory (private b
 - Every new dependency needs the owner's yes before it is added. Ask with: name, version, licence, why it is needed, what it would cost to write by hand, transitive count (`cargo tree`), features enabled.
 - `default-features = false`, then enable only what is used. `windows-sys` with the minimum feature set for FFI.
 - No git dependencies, no vendored forks, no build scripts that download anything.
-- Licences must be compatible with `MIT OR Apache-2.0`. No GPL/AGPL code, read or copied.
+- Licences must be compatible with `MIT OR Apache-2.0`. No code under GPL/AGPL-only licences, read or copied.
+  A multi-licensed dependency is used under its non-copyleft option.
+- Slint is allowed for the Stage 2 skeleton only, under its royalty-free licence, with the Slint
+  attribution badge in the README while it is in the tree. Keep-or-drop is decided at Stage 4.
 - Benchmark comparators (e.g. sysinfo) are dev/bench-only and never link into the app binary.
 - Code read from other projects is reference only. Transcribed layouts (phnt, MIT) get a credit line in `NOTICE`.
 - No UPX, no nightly-only flags. Nothing is published to crates.io without the owner's yes (`publish = false` stays).
