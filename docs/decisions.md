@@ -1,0 +1,49 @@
+# Decisions
+
+Where these differ from [plan.md](plan.md), these win. The fixed v1 scope and the working rules are in
+[CLAUDE.md](../CLAUDE.md).
+
+## Owner decisions
+
+| Topic | Decision |
+|---|---|
+| Name | `rusttask`. Free on crates.io on 2026-12-02; `rust-task` and `rust_task` exist and are unrelated |
+| Licence | `MIT OR Apache-2.0` |
+| Window | Always-on-top and manual snap to the screen edge; not an AppBar |
+| Hide and restore | Minimize and the taskbar button only. No tray icon, global hotkey or single-instance logic |
+| UI stack | Undecided. Slint-software and egui-glow are both measured, then the owner picks |
+| Slint attribution | Deferred until after measurement |
+| crates.io | Nothing is published before the measurements |
+| GPUI, htmx | Declined |
+
+## Review corrections
+
+Applied to [plan.md](plan.md).
+
+1. The window is not destroyed on hide. The only non-visible state is minimized. While minimized: stop
+   drawing, release the render surface if the toolkit allows, lower or stop sampling. One debounced
+   `EmptyWorkingSet` after minimize is an experiment to measure, not a given.
+2. sysinfo is not a Windows fallback. In stages 1-3 it appears only as a benchmark comparator
+   (dev-dependency or bench-only crate) and is never linked into the app binary on Windows.
+3. `windows-sys` likely exposes only the truncated documented `SYSTEM_PROCESS_INFORMATION` (unverified).
+   The full layout is transcribed from phnt (MIT, credited in `NOTICE`) or taken from `ntapi` 0.4.3.
+   Walk the buffer by `NextEntryOffset`; never assume the struct size.
+4. An undecorated window needs its own caption and resize hit-testing. `WM_MOVING` only fires inside a
+   move loop.
+5. The Windows numbers quoted in the research do not support ranking one UI skeleton above the other.
+   Both are equal candidates.
+
+## Borrowed code and tooling
+
+- Do not copy or read code from AGPL or GPL projects (Argus, tmop).
+- rtm, taskman and RustWTM are young and of unclear provenance: reference only, no copying.
+- No git dependencies and no vendored forks, which keeps the crates.io path open.
+- No `timeBeginPeriod`, no UPX, no nightly-only flags.
+
+## Open
+
+- Memory column: private working set (the Task Manager default) or private bytes?
+- CPU%: time-based deltas, or match the current Windows 11 Task Manager figure?
+- While minimized: stop sampling (history gap on restore) or keep a low-rate sampler?
+- Is running non-elevated acceptable if protected processes lack path and user and cannot be ended?
+- Which machine do measurements run on?
