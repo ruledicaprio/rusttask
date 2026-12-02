@@ -6,6 +6,7 @@ One stage at a time. A stage is closed only when the owner accepts it.
 |---|---|---|---|
 | 0 | Repository bootstrap | `cargo build --release` passes on Windows with an empty, window-less binary | done |
 | 1 | Data layer and micro-benchmark | Benchmark numbers are in `docs/measurements/` with machine, Windows build and process count | not started |
+| 1b | Second benchmark run at 1 Hz | Busy and quiet results are in `docs/measurements/` | open |
 | 2 | Two UI skeletons | Both build in release and sit idle without continuous repaint | not started |
 | 3 | Measurement run | A results table for both skeletons is in `docs/measurements/` | not started |
 | 4 | Decision gate | The owner has picked the UI stack | not started |
@@ -37,6 +38,15 @@ Versions quoted below are as found on 2026-12-02.
   per run, with at least 1,000 samples per variant, warm-up discarded and variants interleaved.
 - Decision rule: if (b) is within noise of (a), report it. The owner then decides whether the hand-written
   layer stays.
+
+## Stage 1b: second benchmark run
+
+- A 1 Hz mode in the Stage 1 harness (an argument, not a new bench target). Four slots per round, 250 ms
+  apart, order rotating: `nt`, `sysinfo`, `toolhelp`, and `full-tick` (one `WindowsCollector` doing
+  processes, cores, memory, network and disks, with the split reported).
+- 600 measured rounds after 30 warm-up rounds, one run each in a busy and a quiet condition. No
+  `timeBeginPeriod`.
+- No new dependencies and no change to the collector's public API.
 
 ## Stage 2: two UI skeletons on the same data layer
 

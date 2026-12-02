@@ -21,8 +21,8 @@ Do not assume any of these. Update a row when it is confirmed or refuted, with t
 ## Evidence quality of the research
 
 - The research measured nothing: its Windows 11 idle CPU, private bytes and timing figures are
-  third-party reports, derived, or "unmeasured". Only the process-list refresh has been measured since
-  ([measurements](measurements/2026-12-02-process-list.md)).
+  third-party reports, derived, or "unmeasured". Only the data layer's refresh cost has been measured since
+  ([measurements](measurements/README.md)).
 - The research read sysinfo internals through a summarizing fetch tool. They have since been checked
   against the source (table above).
 - wgpu memory cost is reported inconsistently: about 2 MB (taskman table), about 50 MB (iced thread),

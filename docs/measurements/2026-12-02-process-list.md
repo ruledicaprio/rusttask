@@ -74,7 +74,8 @@ median process count.
 ## Limits
 
 - One machine, one session, one process count.
-- Back-to-back sampling with short sleeps is not a 1 Hz tick; cold-cache cost at 1 Hz is unmeasured.
+- Back-to-back sampling with short sleeps is not a 1 Hz tick. That was measured afterwards:
+  [duty cycle at 1 Hz](2026-12-02-process-list-1hz.md).
 - The split between the system call and decoding in `nt` was not measured.
 - p99 and max include interference from other software on the machine.
 - Memory footprint, idle CPU and the other collectors (cores, memory, network, disk) were not

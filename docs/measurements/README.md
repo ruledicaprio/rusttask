@@ -1,7 +1,7 @@
 # Measurement protocol
 
-Results so far: [process-list refresh, 2026-12-02](2026-12-02-process-list.md) (stage 1). No UI
-footprint has been measured. Result files go in this folder, each stating the machine, Windows build and process count, plus display scale and refresh rate for UI runs. Nothing is reported that was not measured.
+Results so far: [process-list refresh](2026-12-02-process-list.md) (stage 1) and
+[duty cycle at 1 Hz](2026-12-02-process-list-1hz.md) (stage 1b). No UI footprint has been measured. Result files go in this folder, each stating the machine, Windows build and process count, plus display scale and refresh rate for UI runs. Nothing is reported that was not measured.
 
 Principle: report Private Bytes (commit) and Private Working Set as headline, Working Set as context; measure CPU as a CPU-time delta, not a percentage readout.
 
