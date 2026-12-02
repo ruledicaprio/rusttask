@@ -15,6 +15,7 @@ Where these differ from [plan.md](plan.md), these win. The fixed v1 scope and th
 | Autostart | At user logon via the HKCU Run key. Built after the stack decision; not part of stages 0-4 |
 | Dependency licences | Compatible with `MIT OR Apache-2.0`. No code under GPL/AGPL-only licences, read or copied. A multi-licensed dependency is used under its non-copyleft option |
 | Slint | Allowed for the Stage 2 skeleton only, under its royalty-free licence, with the Slint attribution badge in the README while it is in the tree. Keep-or-drop is decided at Stage 4 |
+| Data layer | The hand-written NT data layer stays ([results](measurements/2026-12-02-process-list.md)) |
 | crates.io | Nothing is published before the measurements |
 | GPUI, htmx | Declined |
 
@@ -62,3 +63,5 @@ Applied to [plan.md](plan.md).
 - While minimized: stop sampling (history gap on restore) or keep a low-rate sampler?
 - Is running non-elevated acceptable if protected processes lack path and user and cannot be ended?
 - Which machine do measurements run on?
+- For the v1 build, not stages 2-4: `GetIfTable2` costs 32-42 % of a full tick
+  ([results](measurements/2026-12-02-process-list-1hz.md)).
