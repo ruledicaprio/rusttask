@@ -1,4 +1,5 @@
-//! Stage 2 skeleton on egui and OpenGL (glow). `--frames` prints paint counts.
+//! Stage 2 skeleton on egui and OpenGL (glow). `--frames` prints paint counts, and on stderr what
+//! asked for each frame.
 
 #![windows_subsystem = "windows"]
 
@@ -34,12 +35,18 @@ struct App {
     window: Option<Arc<WindowState>>,
     frames: Arc<AtomicU64>,
     text: String,
+    trace: bool,
 }
 
 impl eframe::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
         self.frames
             .store(ui.ctx().cumulative_frame_nr() + 1, Ordering::Relaxed);
+        if self.trace {
+            for cause in ui.ctx().repaint_causes() {
+                eprintln!("repaint cause: {cause}");
+            }
+        }
         if self.window.is_none()
             && let Some(hwnd) = shared::hwnd(frame)
         {
@@ -209,6 +216,7 @@ fn main() -> eframe::Result {
                 window: None,
                 frames: Arc::default(),
                 text: String::new(),
+                trace: std::env::args().any(|argument| argument == "--frames"),
             }))
         }),
     )
