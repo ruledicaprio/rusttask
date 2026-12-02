@@ -23,8 +23,18 @@ Not in scope: Services, Startup, Users, GPU, cloud features, telemetry.
 |---|---|
 | `crates/rusttask-platform` | Library: platform trait and Windows collector |
 | `crates/rusttask` | Binary |
+| `crates/skeleton-slint` | Stage 2 UI skeleton: Slint, software renderer |
+| `crates/skeleton-egui` | Stage 2 UI skeleton: egui on OpenGL |
 | `CLAUDE.md` | Fixed scope, working loop and rules |
 | `docs/` | [Plan](docs/plan.md), [stages](docs/stages.md), [decisions](docs/decisions.md), [unverified claims](docs/unverified.md), [measurements](docs/measurements/README.md) |
+
+## Made with Slint
+
+[![Made with Slint](https://raw.githubusercontent.com/slint-ui/slint/master/logo/MadeWithSlint-logo-whitebg.png)](https://slint.dev)
+
+`crates/skeleton-slint` uses [Slint](https://slint.dev) under the Slint Royalty-free license 2.0. The
+`MIT OR Apache-2.0` licence below covers this repository's own code only: anyone who distributes a
+build that includes Slint has to meet Slint's licence terms.
 
 ## Build
 

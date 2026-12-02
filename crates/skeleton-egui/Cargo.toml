@@ -1,0 +1,13 @@
+[package]
+name = "skeleton-egui"
+description = "Stage 2 UI skeleton: egui on OpenGL (glow)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+rusttask-platform = { path = "../rusttask-platform" }
+raw-window-handle = { version = "=0.6.2", default-features = false }
+eframe = { version = "=0.38.0", default-features = false, features = ["glow"] }
