@@ -70,6 +70,8 @@ Versions quoted below are as found on 2026-12-02.
 - Headline numbers: private bytes, private working set, CPU-time delta over 10 minutes, binary size.
   Also handles, threads and wakeups (WPR, separate pass).
 - One extra run on a second GPU vendor or in a Remote Desktop session.
+- One extra visible-state run per toolkit with accessibility on (`accessibility` in Slint, `accesskit`
+  in eframe).
 
 ## Stage 4: decision gate
 

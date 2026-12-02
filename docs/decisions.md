@@ -32,6 +32,56 @@ Approved 2026-12-02.
 Benchmarks use a hand-written harness (`[[bench]]`, `harness = false`) instead of criterion or divan,
 neither of which reports p99.
 
+Approved 2026-12-03 for Stage 2. Anything further needs a new approval.
+
+| Crate | Where | Licence | Features (defaults off) |
+|---|---|---|---|
+| `slint` `=1.19.1` | `skeleton-slint` | Royalty-free 2.0 option | `compat-1-2`, `backend-winit`, `renderer-software`, `raw-window-handle-06` |
+| `eframe` `=0.38.0` (brings `egui`) | `skeleton-egui` | MIT OR Apache-2.0 | `glow` |
+| `raw-window-handle` `=0.6.2` | both skeletons | MIT OR Apache-2.0 OR Zlib | none |
+| `windows-sys` `=0.101.0` | `rusttask-platform` | MIT OR Apache-2.0 | adds `Win32_UI_Shell`, `Win32_UI_WindowsAndMessaging`, `Win32_Graphics_Gdi`, `Win32_Graphics_Dwm` |
+
+## Stage 2 skeletons
+
+| Topic | Decision |
+|---|---|
+| Window frame | Normal Windows title bar |
+| egui font | Segoe UI loaded from the Windows font folder at start-up; nothing embedded |
+| Crates | Two unpublished crates, `skeleton-slint` and `skeleton-egui`; `rusttask` untouched |
+| Slint markup | Inline `slint!` macro |
+| Accessibility | Off in both. Stage 3 adds one visible-state run per toolkit with it on |
+| Table rows | Exactly 300: real rows repeated if fewer; the padded index breaks sort ties |
+| Minimized | Stop sampling. For the skeletons only |
+| Memory column | Private working set |
+| CPU % | Time-based: CPU-time delta / (elapsed time x logical cores) |
+
+## Slint licence
+
+Royalty-free 2.0, read in full from the 1.19.1 crate source on 2026-12-03.
+
+- Attribution applies when an application is distributed: either the `AboutSlint` widget in an About
+  or splash screen, or Slint's badge image on an easily found public page, preferably the download
+  page. The README badge is the second option; binaries offered elsewhere would need it there too.
+- No use in embedded systems, no distributing Slint on its own, no application that exposes Slint's
+  APIs, and no removing its licence notices.
+- This project's `MIT OR Apache-2.0` covers only its own code. Anyone who ships a build with Slint
+  has to meet Slint's terms.
+
+## v1 wishes
+
+Requested 2026-12-03. Not scheduled and not in the skeletons; to be built after the stack decision.
+The fixed v1 scope in [CLAUDE.md](../CLAUDE.md) is unchanged, so items that add to it need to be
+taken into scope first. Each needs a check before building. None of the notes below is tested.
+
+| Wish | Note |
+|---|---|
+| Two graphs side by side when the window is wide | No obstacle expected |
+| Smoother, interpolated graphs instead of separate bars | Slint needs `software-renderer-path` for `Path`, not approved |
+| Bars that animate between samples (if meant by the above) | Repaints many times a second, against the idle rule |
+| See-through window while moving or resizing (maybe) | Could live in the shared window glue; check with OpenGL |
+| Process list folds into a compact mode when the window is small or on double-click, as in Task Manager | New feature, adds to the v1 scope |
+| Brighter table header, perhaps bold Segoe UI | Slint's ready-made table may not allow it |
+
 ## Review corrections
 
 Applied to [plan.md](plan.md).
@@ -58,9 +108,7 @@ Applied to [plan.md](plan.md).
 
 ## Open
 
-- Memory column: private working set (the Task Manager default) or private bytes?
-- CPU%: time-based deltas, or match the current Windows 11 Task Manager figure?
-- While minimized: stop sampling (history gap on restore) or keep a low-rate sampler?
+- For v1: while minimized, stop sampling (history gap on restore) or keep a low-rate sampler?
 - Is running non-elevated acceptable if protected processes lack path and user and cannot be ended?
 - Which machine do measurements run on?
 - For the v1 build, not stages 2-4: `GetIfTable2` costs 32-42 % of a full tick
