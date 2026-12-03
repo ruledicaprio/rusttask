@@ -72,6 +72,11 @@ Versions quoted below are as found on 2026-12-02.
 - One extra run on a second GPU vendor or in a Remote Desktop session.
 - One extra visible-state run per toolkit with accessibility on (`accessibility` in Slint, `accesskit`
   in eframe).
+- CPU floor for the skeletons: processes + cores + memory from the
+  [Stage 1b split](measurements/2026-12-02-process-list-1hz.md), not the full tick. The skeletons do
+  not sample network or disks.
+- If Slint loses, or the result is close, its table is rebuilt by hand and re-measured before Stage 4,
+  since the [v1 wishes](decisions.md) rule out `StandardTableView`.
 
 ## Stage 4: decision gate
 
