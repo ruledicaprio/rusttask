@@ -5,7 +5,7 @@
 #[path = "../../skeleton-shared/shared.rs"]
 mod shared;
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
@@ -157,12 +157,25 @@ fn start(ui: Rc<Ui>, timer: Rc<slint::Timer>) {
 
         let state = window::attach(hwnd, {
             let (ui, timer) = (Rc::clone(&ui), Rc::clone(&timer));
+            let minimized = Rc::new(Cell::new(false));
             // Minimized: no sample and no wake-up until the window is restored.
             move |event| match event {
-                WindowEvent::Minimized => timer.stop(),
+                WindowEvent::Minimized => {
+                    minimized.set(true);
+                    timer.stop();
+                }
+                // This runs inside the window procedure, so the tick is left to the event loop.
                 WindowEvent::Restored => {
-                    ui.tick();
-                    timer.restart();
+                    minimized.set(false);
+                    let (ui, timer) = (Rc::clone(&ui), Rc::clone(&timer));
+                    let minimized = Rc::clone(&minimized);
+                    slint::Timer::single_shot(Duration::ZERO, move || {
+                        // It may have been minimized again by now.
+                        if !minimized.get() {
+                            ui.tick();
+                            timer.restart();
+                        }
+                    });
                 }
             }
         })
