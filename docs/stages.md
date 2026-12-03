@@ -7,7 +7,7 @@ One stage at a time. A stage is closed only when the owner accepts it.
 | 0 | Repository bootstrap | `cargo build --release` passes on Windows with an empty, window-less binary | done |
 | 1 | Data layer and micro-benchmark | Benchmark numbers are in `docs/measurements/` with machine, Windows build and process count | done |
 | 1b | Second benchmark run at 1 Hz | Busy and quiet results are in `docs/measurements/` | done |
-| 2 | Two UI skeletons | Both build in release and sit idle without continuous repaint | not started |
+| 2 | Two UI skeletons | Both build in release and sit idle without continuous repaint | done |
 | 3 | Measurement run | A results table for both skeletons is in `docs/measurements/` | not started |
 | 4 | Decision gate | The owner has picked the UI stack | not started |
 

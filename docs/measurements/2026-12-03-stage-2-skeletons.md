@@ -64,6 +64,10 @@ the system, no explicit release of the render surface while minimized.
 
 ## Limits
 
+- Mouse-drag snap and minimize/restore were tried by hand later, before the stage was accepted; no
+  figures were recorded.
+- Slint's restore tick was moved to the event loop after these counts (commit `81895ce`); minimize and
+  restore were rechecked with a short run.
 - Snap distance is 16 physical pixels, not scaled for display DPI.
 - Behaviour on Show desktop, over full-screen applications and across virtual desktops is not tested.
 - Frame counts are from one run.

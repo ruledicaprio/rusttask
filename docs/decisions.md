@@ -82,9 +82,10 @@ taken into scope first. Each needs a check before building. None of the notes be
 | Process list folds into a compact mode when the window is small or on double-click, as in Task Manager | New feature, adds to the v1 scope |
 | Brighter table header, perhaps bold Segoe UI | Slint's ready-made table may not allow it |
 | Colour the selected process by its share of CPU or RAM | Slint's ready-made table holds plain text only, so it needs a hand-built table |
-| Select several processes; their usage stacks (adds up) | Slint's ready-made table selects one row only. Whether "stack" means a total or stacked graphs is open |
+| Select several processes; their usage stacks (adds up) | The Slint skeleton's table already highlights one selected row, and selects one only; egui's selects none. Whether "stack" means a total or stacked graphs is open |
 | Gear button at the bottom that unfolds a small panel below the view, with icons for views (compact, full) and appearance (themes, colours); the window grows a little | New feature, adds to the v1 scope; remembering the choices needs a settings store |
-| Keep all of this as simple as possible | Applies to every wish above |
+| Snap to the edges of other windows too, at the same distance as to display edges (16 px) | Could live in the shared window glue; needs the other windows' visible bounds. No new dependency expected, not checked |
+| Keep all of this as simple and lightweight as possible | Applies to every wish above |
 
 End task is already in the v1 scope. It needs one more `windows-sys` feature in the app (approval
 needed), must check the process identity (PID and start time) before ending it, and cannot end
